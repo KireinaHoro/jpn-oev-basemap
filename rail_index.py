@@ -46,7 +46,8 @@ def build(data, lines):
     return {
         "format": "osm-rail-1",
         "timestamp": data["timestamp"],
-        "credit": "© OpenStreetMap contributors · ODbL https://www.openstreetmap.org/copyright",
+        "credit": "Rail graph © OpenStreetMap contributors · ODbL",
+        "license": "https://www.openstreetmap.org/copyright",
         "nodes": nodes,
         "ways": ways,
         "routes": routes,
