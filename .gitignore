@@ -1,0 +1,4 @@
+*.osm.pbf
+rail.json
+__pycache__/
+.venv/
