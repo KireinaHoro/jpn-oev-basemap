@@ -11,8 +11,8 @@
 set -euo pipefail
 pbf=${1:?provide a Kansai PBF}
 out=${2:?provide an output directory}
-trip=${3:-$(nix build ../../jsteward.moe#kansai --no-link --print-out-paths)/kansai-2026.trip.zip}
-index=${4:-$(nix build ../../tripmap#mlit-index --no-link --print-out-paths)}
+trip=${3:-$(nix build "git+file://$(realpath ../../jsteward.moe)?rev=d1863cc0523e65ab3dd36001df4ebcb9aceae36e#kansai" --no-link --print-out-paths)/kansai-2026.trip.zip}
+index=${4:-$(nix build "git+file://$(realpath ../../tripmap)?rev=a42f0aa20603fcbd1efb73564cd0f66e722c92c4#mlit-index" --no-link --print-out-paths)}
 mkdir -p "$out"
 python extract.py "$pbf" > "$out/rail.json"
 python compare.py "$out/rail.json" "$trip" > "$out/legs.csv"
