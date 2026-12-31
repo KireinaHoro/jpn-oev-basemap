@@ -8,7 +8,7 @@ the station relative to nearby streets, rivers and other stations?
 
 At regional scale, pale blue water and muted woodland make the outline of
 Osaka Bay and the surrounding mountains legible. Darker rail lines cross
-those backgrounds with a light casing. Smaller roads enter as the reader
+those backgrounds with a solid stroke. Smaller roads enter as the reader
 zooms in. At street scale, buildings and pedestrian paths provide context
 for the walk to the station.
 
@@ -19,7 +19,7 @@ for the walk to the station.
 | 11–13 | Station dots and names, residential streets and neighbourhoods |
 | 14 and above | Buildings, pedestrian paths and service tracks |
 
-The renderer draws mapped subway and tunnel sections with a broken stroke.
+Surface, subway and tunnel tracks share the same stroke across operators.
 It uses local OSM names and browser fonts, so Japanese typeface coverage
 depends on the device. City names may shift to avoid other text. Station
 dots remain at the mapped point, with the name beside them. At dense

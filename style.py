@@ -64,16 +64,9 @@ for casing in [True, False]:
 line('paths', 'streets', '#ccc5b9', 1, 14, kinds('footway path pedestrian steps'), [2, 2])
 
 rail = kinds('rail light_rail subway monorail tram funicular narrow_gauge')
-tunnel = ['any', kinds('subway'), ['to-boolean', ['get', 'tunnel']]]
 for prefix, service, minimum in [('service-', True, 14), ('', False, 0)]:
     tracks = ['all', rail, ['==', ['to-boolean', ['get', 'service']], service]]
-    surface = ['all', tracks, ['!', tunnel]]
-    line(prefix + 'underground', 'streets', '#9fa5aa', width(1, 2.5), minimum,
-         ['all', tracks, tunnel], [2, 2])
-    line(prefix + 'rail-edge', 'streets', '#fffdf8', width(2.6, 4.4), minimum, surface)
-    line(prefix + 'rail', 'streets', '#92999d', width(1.2, 3), minimum, surface)
-    line(prefix + 'sleepers', 'streets', '#fffdf9', width(.6, 1.5),
-         max(12, minimum), surface, [4, 3])
+    line(prefix + 'rail', 'streets', '#92999d', width(1.2, 3), minimum, tracks)
 
 stations = ['all', ['==', ['geometry-type'], 'Point'],
             kinds('railway_station station halt tram_stop subway_station')]

@@ -12,7 +12,7 @@
 
 [style.py](../style.py) generates the ordered layers with the Python standard
 library. Run `python3 style.py > /tmp/style.json` for a quick inspection.
-Shared helpers generate casings and tracks at matching zoom levels. Keep
+Shared helpers generate road casings and rail strokes. Keep
 labels above linework and place high-priority symbols last. Use the
 [style specification](https://maplibre.org/maplibre-style-spec/) for expressions
 and the [cartography guide](cartography.md) for the intended hierarchy.
@@ -26,7 +26,7 @@ Nix builds use tracked files and require no live tile access.
 
 Use the demo presets to compare regional coverage, dense stations in Osaka,
 Kyoto’s street grid and the waterfront in Kobe. Pan across tile boundaries
-and verify that the attribution, Japanese names and tunnel strokes remain
+and verify that the attribution, Japanese names and rail corridors remain
 legible. Test a narrow viewport. Check the browser console for style and
 worker errors. For performance comparisons record viewport, device pixel
 ratio, cache state and whether WebGL is hardware accelerated.
