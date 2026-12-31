@@ -12,12 +12,12 @@ those backgrounds with a light casing. Smaller roads enter as the reader
 zooms in. At street scale, buildings and pedestrian paths provide context
 for the walk to the station.
 
-| Leaflet zoom | Detail when present in the source |
+| MapLibre zoom | Detail when present in the source |
 | --- | --- |
 | Regional | Cities, land cover, water, expressways and railways |
-| 10–11 | Major and local roads, smaller cities and districts |
-| 12–14 | Station dots and names, residential streets and neighbourhoods |
-| 15 and above | Buildings, pedestrian paths and service tracks |
+| 9–10 | Major and local roads, smaller cities and districts |
+| 11–13 | Station dots and names, residential streets and neighbourhoods |
+| 14 and above | Buildings, pedestrian paths and service tracks |
 
 The renderer draws mapped subway and tunnel sections with a broken stroke.
 It uses local OSM names and browser fonts, so Japanese typeface coverage

@@ -1,53 +1,42 @@
-# Using the layer
+# Using the style
 
-Build with `nix build`. Copy `result/renderer.js` and `result/licenses.txt`
-to the same public directory. The application supplies Leaflet and its CSS.
-The [demo](../demo.html) uses Leaflet 1.9.4 and the default Web Mercator CRS.
+The default output contains a standard MapLibre style document. Applications
+can load it by URL or pass the parsed object to MapLibre GL JS 6. The style
+has no dependency on a journey archive, application script or custom renderer.
+
+## Browser setup
+
+Copy `result/style.json` from `nix build` to your site. If you need the browser
+runtime, build `nix build .#maplibre --out-link runtime` and serve the entire
+output under `/maplibre/`. Keep the worker alongside the main module, serve
+both as JavaScript and include the licence. See [the demo](../demo.html).
 
 ```html
-<link rel="stylesheet" href="/leaflet/leaflet.css">
-<div id="map" lang="ja" style="height: 60vh"></div>
-<script src="/leaflet/leaflet.js"></script>
-<script src="/basemap/renderer.js"></script>
-<script>
-  const map = L.map('map').setView([35.011, 135.768], 13);
-  const url = 'https://vector.openstreetmap.org/shortbread_v1/{z}/{x}/{y}.mvt';
-  const base = L.jpnOevBasemap(url).addTo(map);
+<link rel="stylesheet" href="/maplibre/maplibre-gl.css">
+<div id="map" style="height: 60vh"></div>
+<script type="module">
+  import {Map} from '/maplibre/maplibre-gl.mjs';
+  const map = new Map({
+    container: 'map', style: '/style.json', center: [135.32, 34.69], zoom: 8
+  });
 </script>
 ```
 
-## Leaflet interface
+The runtime needs WebGL 2. Without a glyph endpoint MapLibre GL JS 6
+rasterises text locally. Install a Japanese font on the viewing device.
+The browser must be allowed to start the module worker and fetch vector tiles.
 
-`L.jpnOevBasemap(url, options)` returns a fresh `L.GridLayer`. Supply a
-Shortbread v1 XYZ template with all three placeholders. The layer uses
-512 CSS pixel tiles, supports Leaflet zooms 2–19 and enlarges source tiles
-past source zoom 14. Add, remove and re-add it like other Leaflet layers.
-Removal releases pending requests, viewport labels and event listeners.
+## Sources and overlays
 
-Both options are optional.
+To change providers, fetch the JSON first and replace
+`style.sources.shortbread.tiles`, `maxzoom` and `attribution` before constructing
+the map. The source must provide the same Shortbread v1 fields. Use absolute
+asset URLs when passing a parsed style object.
 
-| Option | Behaviour |
-| --- | --- |
-| `attribution` | Trusted HTML for the Leaflet control. Defaults to a linked OpenStreetMap credit. Preserve the required credits when overriding it. |
-| `labelFilter(box, label)` | Return true to allow a candidate name at this position. The renderer may try another position if the function returns false. |
-
-The box has `left`, `top`, `right` and `bottom` in CSS pixels relative to
-the map container. The label includes `name` and `kind`. Keep the callback
-cheap as it runs during movement. For example, reserve room for a custom
-control in the top right.
-
-```js
-const base = L.jpnOevBasemap(url, {
-    labelFilter: box => box.top > 60 || box.right < map.getSize().x - 140
-}).addTo(map);
-```
-
-Call `base.redrawLabels()` after moving your own overlays. The layer schedules
-one label pass on the next frame. It never reads your markers or paths.
-The host controls the response to load errors. Leaflet emits `tileerror`
-for individual failures. The layer emits `sourceerror` when loading finishes
-with no successfully loaded tiles remaining. A host can remove the layer and
-offer a different provider or show a notice.
+Add application sources and layers after `style.load`. Use unique IDs.
+Symbol layers participate in MapLibre collision detection. HTML annotations
+require their own placement rules. Keep itinerary geometry, selection state
+and any fallback policy in the application.
 
 ## Data and service policy
 
@@ -61,4 +50,4 @@ Keep the URL configurable and check the provider’s policy before deployment.
 The browser connects to the provider directly. For a different source, check
 its schema, CORS headers, zoom coverage and attribution requirements. Retain
 the [OpenStreetMap credit](https://www.openstreetmap.org/copyright) for OSM
-data and distribute the included decoder notices with the bundle.
+data.

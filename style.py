@@ -1,0 +1,112 @@
+"""Build a MapLibre style for Shortbread v1. Zoom levels use 512 px tiles."""
+import json
+
+layers = []
+land = '#f8f6ef'
+water = '#b7d8e6'
+
+
+def layer(name, kind, source, paint, minimum=0, where=None, layout=None):
+    item = dict(id=name, type=kind, paint=paint, minzoom=minimum)
+    if source:
+        item.update(source='shortbread', **{'source-layer': source})
+    if where:
+        item['filter'] = where
+    if layout:
+        item['layout'] = layout
+    layers.append(item)
+
+
+def kinds(words):
+    return ['in', ['get', 'kind'], ['literal', words.split()]]
+
+
+def width(start, end):
+    return ['interpolate', ['linear'], ['zoom'], 11, start, 18, end]
+
+
+def line(name, source, color, size, minimum=0, where=None, dash=None):
+    paint = {'line-color': color, 'line-width': size}
+    if dash:
+        paint['line-dasharray'] = dash
+    layer(name, 'line', source, paint, minimum, where,
+          {'line-join': 'round', 'line-cap': 'butt' if dash else 'round'})
+
+
+layer('paper', 'background', None, {'background-color': land})
+for group, color, values in [
+    ('urban', '#efede7', 'residential commercial industrial retail'),
+    ('forest', '#dce8d3', 'forest wood scrub nature_reserve'),
+    ('park', '#e2edd9', 'park garden grass recreation_ground cemetery golf_course meadow'),
+]:
+    for source in ['land', 'sites']:
+        layer(group + '-' + source, 'fill', source, {'fill-color': color}, where=kinds(values))
+for source in ['ocean', 'water_polygons']:
+    layer(source, 'fill', source, {'fill-color': water})
+line('rivers', 'water_lines', water, width(1.2, 3), where=kinds('river'))
+line('streams', 'water_lines', water, 1.5, 13, ['!', kinds('river')])
+for source in ['pier_polygons', 'bridges', 'buildings']:
+    building = source == 'buildings'
+    layer(source, 'fill', source, {'fill-color': '#e5e1d9' if building else land},
+          14 if building else 0)
+
+for casing in [True, False]:
+    for name, values, minimum, start, end in [
+        ('street', 'residential living_street service', 12, .7, 5),
+        ('road', 'tertiary unclassified', 10, 1, 7),
+        ('major', 'primary secondary', 9, 1.45, 9),
+        ('express', 'motorway trunk', 0, 1.8, 10.5),
+    ]:
+        extra = .95 if casing else 0
+        color = '#fffbea' if name == 'express' else '#fff'
+        line(name + ('-edge' if casing else ''), 'streets', '#dbd8d0' if casing else color,
+             width(start + extra, end + extra), minimum, kinds(values))
+line('paths', 'streets', '#ccc5b9', 1, 14, kinds('footway path pedestrian steps'), [2, 2])
+
+rail = kinds('rail light_rail subway monorail tram funicular narrow_gauge')
+tunnel = ['any', kinds('subway'), ['to-boolean', ['get', 'tunnel']]]
+for prefix, service, minimum in [('service-', True, 14), ('', False, 0)]:
+    tracks = ['all', rail, ['==', ['to-boolean', ['get', 'service']], service]]
+    surface = ['all', tracks, ['!', tunnel]]
+    line(prefix + 'underground', 'streets', '#9fa5aa', width(1, 2.5), minimum,
+         ['all', tracks, tunnel], [2, 2])
+    line(prefix + 'rail-edge', 'streets', '#fffdf8', width(2.6, 4.4), minimum, surface)
+    line(prefix + 'rail', 'streets', '#92999d', width(1.2, 3), minimum, surface)
+    line(prefix + 'sleepers', 'streets', '#fffdf9', width(.6, 1.5),
+         max(12, minimum), surface, [4, 3])
+
+stations = ['all', ['==', ['geometry-type'], 'Point'],
+            kinds('railway_station station halt tram_stop subway_station')]
+layer('stations', 'circle', 'public_transport', {
+    'circle-radius': 2.5, 'circle-color': '#fff', 'circle-stroke-width': 1.3,
+    'circle-stroke-color': '#536677'}, 11, stations)
+
+
+def caption(name, where, minimum, size, color, station=False):
+    layer(name, 'symbol', 'public_transport' if station else 'place_labels',
+          {'text-color': color, 'text-halo-color': land, 'text-halo-width': 1.6},
+          minimum, ['all', ['has', 'name'], where], {
+              'text-field': ['get', 'name'], 'text-font': ['sans-serif'],
+              'text-size': size, 'text-padding': 4,
+              'text-variable-anchor': ['left', 'right', 'top', 'bottom'],
+              'text-radial-offset': .55 if station else .2,
+          })
+
+
+# Later symbol layers have priority during placement.
+caption('districts', kinds('quarter neighbourhood'), 13, 11, '#868581')
+caption('towns', kinds('town village suburb borough'), 10, 12, '#707775')
+caption('station-names', stations, 11, 11, '#536677', True)
+city = kinds('city state_capital capital')
+population = ['to-number', ['get', 'population'], 0]
+for minimum, low, high, size in [(10, 0, 120000, 12), (9, 120000, 350000, 13),
+                                  (0, 350000, 100000000, 15)]:
+    caption(f'cities-{minimum}', ['all', city, ['>=', population, low],
+                                  ['<', population, high]], minimum, size, '#53616a')
+
+assert len({item['id'] for item in layers}) == len(layers)
+print(json.dumps(dict(version=8, name='Japan ÖV', sources={'shortbread': {
+    'type': 'vector', 'maxzoom': 14,
+    'tiles': ['https://vector.openstreetmap.org/shortbread_v1/{z}/{x}/{y}.mvt'],
+    'attribution': '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors · ODbL</a>',
+}}, layers=layers), ensure_ascii=False, indent=2))
