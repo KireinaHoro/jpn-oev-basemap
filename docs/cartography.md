@@ -17,10 +17,17 @@ for the walk to the station.
 | Regional | Cities, land cover, water, expressways and railways |
 | 9–10 | Major and local roads, smaller cities and districts |
 | 11–13 | Station dots and names, residential streets and neighbourhoods |
-| 14 and above | Buildings, pedestrian paths and service tracks |
+| 14–15 | Buildings and pedestrian paths |
+| 16 and above | Sidings, crossovers and other service tracks |
 
-Surface, subway and tunnel tracks share the same stroke across operators.
-It uses local OSM names and browser fonts, so Japanese typeface coverage
+Surface, subway and tunnel tracks share the same solid stroke across operators.
+Shortbread supplies separate tracks without a shared corridor identifier.
+At zooms 12–14 a narrow stroke keeps close pairs from forming heavy bands.
+The stroke widens as the tracks separate on screen. Service tracks appear
+at zoom 16 with a lighter stroke. The style preserves every main track,
+including branches at junctions.
+
+The map uses local OSM names and browser fonts, so Japanese typeface coverage
 depends on the device. City names may shift to avoid other text. Station
 dots remain at the mapped point, with the name beside them. At dense
 interchanges some labels must wait until the reader zooms in.

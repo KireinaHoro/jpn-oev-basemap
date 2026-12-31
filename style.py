@@ -64,9 +64,15 @@ for casing in [True, False]:
 line('paths', 'streets', '#ccc5b9', 1, 14, kinds('footway path pedestrian steps'), [2, 2])
 
 rail = kinds('rail light_rail subway monorail tram funicular narrow_gauge')
-for prefix, service, minimum in [('service-', True, 14), ('', False, 0)]:
-    tracks = ['all', rail, ['==', ['to-boolean', ['get', 'service']], service]]
-    line(prefix + 'rail', 'streets', '#92999d', width(1.2, 3), minimum, tracks)
+# Shortbread describes each track separately. Keep the stroke below the
+# spacing of a typical parallel pair as the tracks become distinguishable.
+service = ['to-boolean', ['get', 'service']]
+line('service-rail', 'streets', '#a6acaf',
+     ['interpolate', ['linear'], ['zoom'], 16, .8, 18, 1.5],
+     16, ['all', rail, service])
+line('rail', 'streets', '#92999d',
+     ['interpolate', ['linear'], ['zoom'], 9, .9, 12, .65, 14, .7, 16, 1.4, 18, 2.4],
+     where=['all', rail, ['!', service]])
 
 stations = ['all', ['==', ['geometry-type'], 'Point'],
             kinds('railway_station station halt tram_stop subway_station')]
