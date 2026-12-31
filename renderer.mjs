@@ -110,7 +110,7 @@ export function sourceTile({x,y,z}) {
 function captionStyle(label, z) {
     if (label.kind === 'station') return z >= 12 ? [2,11,'#536677'] : null;
     if (['city','state_capital','capital'].includes(label.kind)) {
-        if (z < 10 && label.pop < 280000) return null;
+        if (z < 11 && label.pop < (z < 10 ? 350000 : 120000)) return null;
         return label.pop >= 300000 ? [0,15,'#53616a'] : [1,12,'#687173'];
     }
     if (['town','village','suburb','borough'].includes(label.kind) && z >= 11) return [3,12,'#707775'];
@@ -184,9 +184,12 @@ function install(map, attribution, redraw, url, fallback) {
     layer.on('load', () => {
         if (loaded.size || disabled) return;
         disabled = true;
-        layer.remove();
-        caption.remove();
-        fallback();
+        // Let Leaflet finish handling the last tile before detaching its layer.
+        queueMicrotask(() => {
+            layer.remove();
+            caption.remove();
+            fallback();
+        });
     });
     layer.addTo(map);
     // Reserve journey labels first, then place background names across tile seams.
@@ -222,20 +225,37 @@ function install(map, attribution, redraw, url, fallback) {
         ctx.lineJoin='round';
         ctx.lineWidth=3;
         ctx.strokeStyle='rgba(255,255,252,.93)';
+        // Test the simplified, clipped screen paths Leaflet already drew.
+        // Ignore dimmed legs so the selected route gets first claim on space.
+        const lines = [];
+        map.eachLayer(layer => {
+            if (layer instanceof L.Polyline && layer.options.opacity > .4) lines.push(layer);
+        });
+        function crossesRoute(left, y, width) {
+            for (let dx = 4; dx < width; dx += 11) {
+                const point = map.containerPointToLayerPoint([left+dx,y]);
+                if (lines.some(line => line.closestLayerPoint(point)?.distance < 11)) return true;
+            }
+            return false;
+        }
         const names = new Set();
         for (const {label,x,y,style:[rank,font,color]} of candidates) {
             if (names.has(label.name)) continue;
             ctx.font=(rank<2 ? '600 ' : '500 ')+font+'px sans-serif';
             const width=ctx.measureText(label.name).width;
-            const offsets = rank < 2 ? [0,-24,24,-40,40] : [0];
-            const left=rank===2 ? x+6 : x-width/2;
-            let baseline;
-            for (const offset of offsets) {
+            const positions = rank < 2
+                ? [[0,0],[0,-20],[0,20],[0,-34],[0,34],[26,-26],[-26,-26],[26,26],[-26,26],
+                   [0,-48],[0,48],[42,-14],[-42,-14],[42,14],[-42,14]]
+                : [[0,0]];
+            let baseline, left;
+            for (const [dx,offset] of positions) {
+                left = rank===2 ? x+6 : x-width/2+dx;
                 const top=y+offset-font*.8, bottom=y+offset+font*.8;
                 const box={left:left-5,right:left+width+5,top,bottom};
                 if (box.left<1 || box.right>w || top<1 || bottom>h-22 ||
                     (box.left<52 && top<86) ||
                     occupied.some(r => box.left<r.right && box.right>r.left && top<r.bottom && bottom>r.top)) continue;
+                if (rank < 2 && crossesRoute(left,y+offset,width)) continue;
                 occupied.push(box);
                 baseline=y+offset;
                 break;
