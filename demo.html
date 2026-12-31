@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Japan ÖV · 公共交通地図</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<style>
+  body { margin:0; display:flex; flex-direction:column; height:100vh; height:100dvh;
+         background:#f8f6ef; font:14px system-ui,sans-serif; color:#263c48 }
+  header { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; padding: .6rem 1rem }
+  strong { margin-right:auto }
+  button { font:inherit; background:white; border:1px solid #c4ced1; color:inherit;
+           border-radius:.35rem; padding:.3rem .65rem; cursor:pointer }
+  button:hover { background:#dfecef }
+  #map { flex:1 }
+  #status { color:#9a3826 }
+</style>
+<header>
+  <strong>Japan ÖV &nbsp; 公共交通地図</strong>
+  <span id="status" role="status"></span>
+  <button data-view="34.69,135.32,9">関西</button>
+  <button data-view="34.703,135.497,15">大阪</button>
+  <button data-view="34.694,135.195,14">神戸</button>
+  <button data-view="35.011,135.768,13">京都</button>
+  <button data-view="35.681,139.767,14">東京</button>
+</header>
+<main id="map" aria-label="公共交通地図"></main>
+<script src="leaflet/leaflet.js"></script>
+<script src="renderer.js"></script>
+<script>
+  const map = L.map('map').setView([34.69,135.32],9);
+  const base = L.jpnOevBasemap('https://vector.openstreetmap.org/shortbread_v1/{z}/{x}/{y}.mvt');
+  const notice = document.getElementById('status');
+  base.on('sourceerror', () => { notice.textContent = '地図を読み込めませんでした'; });
+  base.on('tileload', () => { notice.textContent = ''; });
+  base.addTo(map);
+  for (const button of document.querySelectorAll('[data-view]')) {
+      button.onclick = () => {
+          const [lat, lon, zoom] = button.dataset.view.split(',').map(Number);
+          map.setView([lat, lon], zoom);
+      };
+  }
+</script>
+</html>
