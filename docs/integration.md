@@ -38,6 +38,23 @@ Symbol layers participate in MapLibre collision detection. HTML annotations
 require their own placement rules. Keep itinerary geometry, selection state
 and any fallback policy in the application.
 
+## Station overlays
+
+The `stations` circle layer and `station-names` symbol layer use the same
+Shortbread `public_transport` points. Change the text independently of the
+marker. For example, after the style loads, use
+
+```js
+map.setPaintProperty('station-names', 'text-color', '#34495e');
+```
+
+For selective replacement, match a local name and a nearby location.
+Names repeat across Japan. Keep the original station filter when narrowing
+the layer. If an overlay label cannot fit, allow the original label to appear.
+During camera flights, synchronise both labels in the same placement pass.
+MapLibre feature state can switch opacity without rebuilding tile layouts
+when the source has usable feature IDs. The application owns this behaviour.
+
 ## Data and service policy
 
 The style embeds a filtered, reformatted extract of [GeoNames](https://www.geonames.org/)

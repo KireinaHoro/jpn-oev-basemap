@@ -24,5 +24,5 @@ new Map({container: 'map', style: '/style.json', center: [135.497, 34.703], zoom
 ```
 
 - [Integration](docs/integration.md) covers the API, tile providers, attribution and overlays.
-- [Cartography](docs/cartography.md) explains the Japanese rail hierarchy and the influence of Swiss public transport maps.
+- [Design principles](docs/cartography.md) cover rail hierarchy, station overlays, geographic context and data source choices.
 - [Development](docs/development.md) describes the source layout, tests and preview workflow.

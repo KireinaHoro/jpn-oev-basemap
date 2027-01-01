@@ -1,8 +1,62 @@
-# Cartographic direction
+# Basemap design principles
 
-The map should help someone following Japanese public transport answer two
-questions at a glance. Which rail corridor connects these cities? Where is
-the station relative to nearby streets, rivers and other stations?
+The map should help a traveller in Japan answer three questions at a glance.
+Which rail corridor connects these places? What landmarks orient me along
+the route? How do I reach the station on foot?
+
+## Priorities
+
+1. **Make rail easy to follow.** Take inspiration from the visual hierarchy
+   of SBB’s Trafimage maps. Keep roads, land cover and buildings quiet enough
+   to trace a railway across a city. Reveal individual tracks, service lines
+   and walking connections as the reader zooms in.
+2. **Work alone and with overlays.** A plain MapLibre map should be useful
+   without a journey selected. Keep station points and names in separate
+   [style layers](integration.md#station-overlays). An application should be
+   able to replace one station name with its own badge while preserving the
+   rest of the network. Leave strong route colours to the application.
+3. **Give the reader geographic context.** Use local Japanese names. At a
+   regional scale, a large island, bay or lake can explain the shape of a
+   route as well as a city name. Show significant features while the reader
+   can still see their extent. Give stations priority in crowded local views.
+4. **Minimise data dependencies.** Prefer a single upstream dataset and
+   one tile service where coverage allows. Count the work of refreshing,
+   licensing, attributing and adapting each source. A small reproducible
+   supplement can be justified by a visible gap. Keep it independent of
+   individual journeys and document when it can be retired.
+
+## Choosing a tile source
+
+Test actual tiles at the zooms readers use. A field in a schema says little
+about which features survive generalisation. For Kansai, check whether
+淡路島 and 大阪湾 fit beside the cities at zooms 6–7 on a phone and 8 on a
+desktop. Then check parallel lines at Osaka, distinct stations at Umeda and
+the approach to 稲荷. Keep the style portable and the build offline.
+
+The current style uses [Shortbread](https://shortbread-tiles.org/schema/1.0/)
+and an embedded GeoNames extract. This means one live tile service and two
+data sources. Shortbread starts island labels at zoom 10 and lacks a bay
+class. Retire the extract when a provider supplies equivalent regional
+labels, or when an OSM-only build can derive them with less maintenance.
+A second live tile service solely for labels would add requests and another
+point of failure.
+
+[OpenMapTiles](https://openmaptiles.org/docs/schema/) supports islands in
+`place` and bays in `water_name`. The [OpenFreeMap planet tiles](https://tiles.openfreemap.org/planet)
+provide a useful comparison. These are observations from the
+`20261227_080001_pt` build (tileset version 3.16.0). Coverage can vary by provider and build.
+
+| Check | Observed data | Consequence |
+| --- | --- | --- |
+| 淡路島 near 134.829° E, 34.388° N | Absent at z6–7, present as an island point at z8 | Covers the desktop overview only |
+| 大阪湾 near 135.162° E, 34.516° N | Absent at z6–12, present as a bay point at z13–14 | Misses both overview scales |
+| 琵琶湖 | Named line at z7–9 | Needs line placement instead of the current lake point rule |
+| Osaka Station | Seven non-service rail crossings at z9 and eight at z14 along 135.496° E between 34.700° and 34.706° N | Parallel tracks still need visual treatment |
+| 梅田, 大阪梅田, 稲荷 and 御陵 | Named railway points in `poi` at z12 | Station overlays are feasible with new filters |
+
+Changing to this provider would require adapting layer names, feature
+classes, attribution and label placement while retaining a supplement.
+Keep Shortbread until a candidate improves the map or reduces that work.
 
 ## Visual hierarchy
 
@@ -43,21 +97,19 @@ Muted green identifies islands and blue identifies water. City and station
 symbols take precedence in crowded areas. Shortbread supplies lake points
 with 湖 in their name and a mapped area of at least 10 million square metres.
 [GeoNames](integration.md#data-and-service-policy) supplies regional island
-and coastal anchors. These point labels disappear at zoom 13.
+and coastal anchors. The coastal and island labels disappear at zoom 13.
 
 Island population determines the starting zoom. Islands with at least a
 million residents appear at zoom 5, those with at least 10,000 at zoom 6
-and the rest at zoom 10. Seas and bilingual bays with English and Japanese
-names appear at zoom 6. Other bays, straits and named sea channels enter at
+and the rest at zoom 10. Seas appear at zoom 6, as do bays with both
+English and Japanese names. Other bays, straits and named sea channels enter at
 zoom 9. Language coverage is a rough indicator of prominence because the
 gazetteer does not supply bay areas. Small features can still be misplaced
 or omitted. Check 淡路島 and 大阪湾 together in the Kansai overview.
 
 ## Inspiration and independence
 
-SBB’s Trafimage maps inspire the emphasis on public transport, restrained
-backgrounds and clear station hierarchy. The specific design choices here
-come from Japanese geography, route density, writing systems and the
+Design choices follow Japanese geography, route density, writing systems and the
 [Shortbread fields](https://vector.openstreetmap.org/shortbread_v1/tilejson.json)
 available to the renderer. Compare changes against real Japanese locations,
 especially Osaka’s parallel tracks, Kyoto’s street grid and Kobe’s waterfront.
