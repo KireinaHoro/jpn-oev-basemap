@@ -37,6 +37,22 @@ nothing about the current timetable, fares or which trains run through.
 Applications supply any selected services, routes, operator artwork or
 personal annotations in separate layers.
 
+## Geographic names
+
+Muted green identifies islands and blue identifies water. City and station
+symbols take precedence in crowded areas. Shortbread supplies lake points
+with 湖 in their name and a mapped area of at least 10 million square metres.
+[GeoNames](integration.md#data-and-service-policy) supplies regional island
+and coastal anchors. These point labels disappear at zoom 13.
+
+Island population determines the starting zoom. Islands with at least a
+million residents appear at zoom 5, those with at least 10,000 at zoom 6
+and the rest at zoom 10. Seas and bilingual bays with English and Japanese
+names appear at zoom 6. Other bays, straits and named sea channels enter at
+zoom 9. Language coverage is a rough indicator of prominence because the
+gazetteer does not supply bay areas. Small features can still be misplaced
+or omitted. Check 淡路島 and 大阪湾 together in the Kansai overview.
+
 ## Inspiration and independence
 
 SBB’s Trafimage maps inspire the emphasis on public transport, restrained

@@ -40,6 +40,12 @@ and any fallback policy in the application.
 
 ## Data and service policy
 
+The style embeds a filtered, reformatted extract of [GeoNames](https://www.geonames.org/)
+under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Retain
+the attribution on the `geography` source alongside the OSM credit.
+The extract contains Japanese coastal names, points and derived display
+thresholds. No GeoNames request is made at runtime.
+
 The demo uses [OSM Shortbread](https://vector.openstreetmap.org/shortbread_v1/tilejson.json).
 The [OSMF vector tile policy](https://operations.osmfoundation.org/policies/vector/)
 requires visible attribution, a valid browser referrer and normal HTTP caching.

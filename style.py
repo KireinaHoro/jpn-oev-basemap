@@ -1,5 +1,7 @@
 """Build a MapLibre style for Shortbread v1. Zoom levels use 512 px tiles."""
+import csv
 import json
+from pathlib import Path
 
 layers = []
 land = '#f8f6ef'
@@ -8,7 +10,9 @@ water = '#b7d8e6'
 
 def layer(name, kind, source, paint, minimum=0, where=None, layout=None):
     item = dict(id=name, type=kind, paint=paint, minzoom=minimum)
-    if source:
+    if source == 'geography':
+        item.update(source=source, maxzoom=13)
+    elif source:
         item.update(source='shortbread', **{'source-layer': source})
     if where:
         item['filter'] = where
@@ -92,7 +96,33 @@ def caption(name, where, minimum, size, color, station=False):
           })
 
 
+def geography():
+    with Path(__file__).with_name('geography.csv').open(encoding='utf-8') as data:
+        for row in csv.DictReader(data):
+            yield dict(type='Feature', id=int(row['id']),
+                       geometry=dict(type='Point', coordinates=[float(row['lon']), float(row['lat'])]),
+                       properties=dict(name=row['name'], kind=row['kind'], zoom=int(row['zoom'])))
+
+
+def area_labels(name, minimum, where, island=False, source='geography'):
+    size = ['interpolate', ['linear'], ['zoom'], 6, 11, 8, 14] if minimum < 9 else 12
+    layout = {'text-field': ['get', 'name'], 'text-font': ['sans-serif'],
+              'text-letter-spacing': .12, 'text-padding': 2, 'text-max-width': 16,
+              'text-size': size}
+    paint = {'text-color': '#596e4e' if island else '#336f8b',
+             'text-halo-color': land if island else '#d9ecf3', 'text-halo-width': 1.5}
+    layer(name, 'symbol', source, paint, minimum, where, layout)
+
+
 # Later symbol layers have priority during placement.
+for zoom, island in [(10, True), (9, False), (6, False), (6, True), (5, True)]:
+    family = 'islands' if island else 'coast'
+    area_labels(f'{family}-{zoom}', zoom,
+                ['all', ['==', ['get', 'zoom'], zoom],
+                 ['==', kinds('ISL ISLS'), island]], island)
+area_labels('lakes', 7, ['all', kinds('water reservoir'), ['has', 'name'],
+                         ['in', '湖', ['get', 'name']],
+                         ['>=', ['get', 'way_area'], 10000000]], source='water_polygons_labels')
 caption('districts', kinds('quarter neighbourhood'), 13, 11, '#868581')
 caption('towns', kinds('town village suburb borough'), 10, 12, '#707775')
 caption('station-names', stations, 11, 11, '#536677', True)
@@ -104,8 +134,12 @@ for minimum, low, high, size in [(10, 0, 120000, 12), (9, 120000, 350000, 13),
                                   ['<', population, high]], minimum, size, '#53616a')
 
 assert len({item['id'] for item in layers}) == len(layers)
-print(json.dumps(dict(version=8, name='Japan ÖV', sources={'shortbread': {
+print(json.dumps(dict(version=8, name='Japan ÖV', sources={'geography': {
+    'type': 'geojson', 'data': dict(type='FeatureCollection', features=list(geography())),
+    'attribution': '<a href="https://www.geonames.org/">GeoNames</a> adapted '
+                   '(<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)',
+}, 'shortbread': {
     'type': 'vector', 'maxzoom': 14,
     'tiles': ['https://vector.openstreetmap.org/shortbread_v1/{z}/{x}/{y}.mvt'],
     'attribution': '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors · ODbL</a>',
-}}, layers=layers), ensure_ascii=False, indent=2))
+}}, layers=layers), ensure_ascii=False, separators=(',', ':')))

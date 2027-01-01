@@ -2,7 +2,9 @@
 
 A standalone MapLibre style for exploring public transport in Japan. Railways
 and station names take priority over roads. The browser draws Shortbread v1
-vector tiles using WebGL and local fonts.
+vector tiles using WebGL and local fonts. Island and coastal labels are
+adapted from [GeoNames](https://www.geonames.org/) under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Preview
 

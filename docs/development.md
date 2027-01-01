@@ -22,6 +22,29 @@ The browser runtime and style validator are pinned independently in
 worker imports, licence and compatibility of the validator with the runtime.
 Nix builds use tracked files and require no live tile access.
 
+## Refreshing coastal names
+
+[geography.csv](../geography.csv) is a derived snapshot of the GeoNames
+Japan and Japanese alternate name data from 2027-01-01. The two upstream
+files are rolling exports. Keep the generated CSV in Git so builds stay
+offline and a data update has a reviewable diff. To refresh from the root
+of the checkout, run
+
+```sh
+work=$(mktemp -d)
+curl -fSL https://download.geonames.org/export/dump/JP.zip -o "$work/places.zip"
+curl -fSL https://download.geonames.org/export/dump/alternatenames/JP.zip -o "$work/names.zip"
+python3 geography.py "$work/places.zip" "$work/names.zip" > "$work/geography.csv" &&
+    cp "$work/geography.csv" geography.csv
+git diff -- geography.csv
+nix flake check
+```
+
+Check changes to IDs, coordinates and Japanese spelling, update the snapshot
+date and retain [credit and licence information](integration.md#data-and-service-policy).
+The generator joins the files by GeoNames ID and skips historical, colloquial
+and romanised variants. Where available, kanji take precedence over readings.
+
 ## Visual checks
 
 Use the demo presets to compare regional coverage, dense stations in Osaka,

@@ -16,7 +16,9 @@
       in rec {
         default = pkgs.runCommand "jpn-oev-style" {} ''
           mkdir -p "$out"
-          ${pkgs.python3}/bin/python ${./style.py} > "$out/style.json"
+          cp ${./style.py} style.py
+          cp ${./geography.csv} geography.csv
+          ${pkgs.python3}/bin/python style.py > "$out/style.json"
         '';
         maplibre = pkgs.runCommand "maplibre-gl-6.23.1" {} ''
           mkdir -p "$out"
