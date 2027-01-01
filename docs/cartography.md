@@ -58,6 +58,38 @@ Changing to this provider would require adapting layer names, feature
 classes, attribution and label placement while retaining a supplement.
 Keep Shortbread until a candidate improves the map or reduces that work.
 
+### Could OSM supply the coastal supplement?
+
+An OSM-only supplement would still be a small static dataset embedded in
+the style. It would replace the GeoNames refresh with a geometry extraction
+step. Readers would continue to fetch only Shortbread tiles from a live
+map service. The rail routing graph lacks coastlines and cannot supply
+this data.
+
+A test with the [Geofabrik Kansai extract](https://download.geofabrik.de/asia/japan/kansai.html)
+dated 2026-12-29 produced both 淡路島 and 大阪湾 at zoom 6. The following
+rules illustrate how to rank features without population or translation
+counts.
+
+| Geometry | Candidate placement | Example |
+| --- | --- | --- |
+| Island polygon | Use the centroid when well inside the largest component. Otherwise use the centre of its largest inscribed circle. Rank by area. | 淡路島 covers approximately 588 km². |
+| Bay point | Keep the mapped point. Use distance to the nearest coastline to estimate room for text. | 大阪湾 has roughly 10 km of clearance. |
+| Strait line | Use the midpoint along the line. | 明石海峡 fits at a closer scale. |
+
+Coastal clearance estimates available space for text. Bay area remains unknown.
+The test used 100 km² of island area or 5 km of water clearance for
+regional labels. These thresholds need checking in other regions.
+
+OSM added ポートアイランド and 六甲アイランド in the test, but the regional
+output lacked 播磨灘. Some relations extend beyond extract boundaries.
+For example, 伊勢湾 lacked member ways needed to assemble its polygon.
+A migration needs a [Japan-wide extract](https://download.geofabrik.de/asia/japan.html),
+a report of incomplete relations and point-only features, and a comparison
+of visible names at phone and desktop scales. Keep source IDs and OSM
+attribution with any published extract. The current build continues to
+use GeoNames.
+
 ## Visual hierarchy
 
 At regional scale, pale blue water and muted woodland make the outline of
